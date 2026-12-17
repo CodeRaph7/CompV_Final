@@ -1,0 +1,341 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.km{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:grid;gap:var(--cds-gap-xl)}
+.km-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 var(--cds-gap-sm);max-width:22ch}
+.km-lede{font-size:17px;line-height:1.55;margin:0;max-width:68ch}
+.km-lede b{font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.km-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--cds-gap-md)}
+.km-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.km-k-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 6px}
+.km-k-val{font-family:var(--font-anthropic-serif);font-size:clamp(26px,3vw,34px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.km-k-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:6px 0 0}
+.km-k-sub b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.km-good{color:var(--color-ok)!important}
+.km-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:var(--cds-gap-md)}
+.km-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.km-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md);max-width:70ch}
+.km-chart{position:relative;min-height:220px}
+.km-rows{display:grid;gap:10px}
+.km-row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.km-row.km-wide{grid-template-columns:minmax(0,9.5em) 2.6em minmax(0,1fr) 3.6em}
+.km-rl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.km-rl small{color:var(--color-fg-muted);font-size:12px;display:block}
+.km-track{position:relative;height:18px}
+.km-track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--cds-chart-grid)}
+.km-zero{position:absolute;top:-4px;bottom:-4px;border-left:1px solid var(--cds-chart-reference)}
+.km-ci{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;opacity:.45}
+.km-dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--color-bg)}
+.km-link{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--cds-chart-muted)}
+.km-bar{position:absolute;top:2px;bottom:2px;left:0;border-radius:3px}
+.km-v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.km-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--cds-text-secondary);margin:6px 0 0 calc(9.5em + 10px)}
+.km-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 10px}
+.km-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.km-kappa{font-size:12px;text-align:center;border-radius:4px;padding:1px 0;font-variant-numeric:tabular-nums}
+.km-kappa.km-rel{background:color-mix(in srgb,var(--color-ok) 18%,transparent)}
+.km-kappa.km-weak{background:color-mix(in srgb,var(--color-warn) 22%,transparent)}
+.km-bar-row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em 3.2em;gap:10px;align-items:center;font-size:14px}
+.km-bar-row .km-track::before{display:none}
+.km-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm);font-size:14px}
+.km-tip{position:absolute;z-index:5;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.4;max-width:260px}
+.km-tip[hidden]{display:none}
+.km-scroll{overflow-x:auto}
+.km-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.km-table th,.km-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.km-table th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:13px}
+.km-details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.km-details p{max-width:72ch;margin:8px 0 0;font-size:14px;line-height:1.55}
+@media (max-width:520px){.km-row,.km-row.km-wide,.km-bar-row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}.km-row.km-wide .km-kappa{display:none}.km-bar-row .km-n{display:none}.km-axis{margin-left:calc(7em + 10px)}}
+</style>
+
+<div class="km">
+  <header id="finding">
+    <h1 class="km-title">The site gap survives every preprocessing step</h1>
+    <p class="km-lede">Across six input configurations, the knee MRI model scores
+      <b data-draw="sum" data-source="summary" data-field="int_min" data-row="0">—</b>–<b data-draw="sum" data-source="summary" data-field="int_max" data-row="0">—</b>
+      macro AUC on languages it was trained on and
+      <b data-draw="sum" data-source="summary" data-field="ext_min" data-row="0">—</b>–<b data-draw="sum" data-source="summary" data-field="ext_max" data-row="0">—</b>
+      on the held-out Turkish and Bulgarian sites. N4, CLAHE and the joint-centred crop all leave the gap between
+      <b data-draw="sum" data-source="summary" data-field="gap_min" data-row="0">—</b> and
+      <b data-draw="sum" data-source="summary" data-field="gap_max" data-row="0">—</b>.</p>
+  </header>
+
+  <section class="km-kpis" aria-label="Headline figures">
+    <div class="km-card" id="kpi-internal" data-embeddable>
+      <p class="km-k-label">Macro AUC, seen languages</p>
+      <div class="km-k-val"><span data-draw="sum" data-source="summary" data-field="int_min" data-row="0">—</span>–<span data-draw="sum" data-source="summary" data-field="int_max" data-row="0">—</span></div>
+      <p class="km-k-sub">internal test, <b data-draw="split" data-source="splits" data-field="studies" data-where="split=internal test">—</b> studies, 12 labels</p>
+    </div>
+    <div class="km-card" id="kpi-external" data-embeddable>
+      <p class="km-k-label">Macro AUC, unseen sites (tr + bg)</p>
+      <div class="km-k-val"><span data-draw="sum" data-source="summary" data-field="ext_min" data-row="0">—</span>–<span data-draw="sum" data-source="summary" data-field="ext_max" data-row="0">—</span></div>
+      <p class="km-k-sub">external test, <b data-draw="split" data-source="splits" data-field="studies" data-where="split=external test">—</b> studies</p>
+    </div>
+    <div class="km-card" id="kpi-gap" data-embeddable>
+      <p class="km-k-label">Site gap (internal − external)</p>
+      <div class="km-k-val"><span data-draw="sum" data-source="summary" data-field="gap_min" data-row="0">—</span>–<span data-draw="sum" data-source="summary" data-field="gap_max" data-row="0">—</span></div>
+      <p class="km-k-sub">lowest 95% CI bound <b data-draw="sum" data-source="summary" data-field="ci_low_min" data-row="0">—</b>, above zero</p>
+    </div>
+    <div class="km-card" id="kpi-time" data-embeddable>
+      <p class="km-k-label">Training time per variant, joint crop</p>
+      <div class="km-k-val"><span data-draw="sum" data-source="summary" data-field="min_crop" data-row="0">—</span> min</div>
+      <p class="km-k-sub">vs <b data-draw="sum" data-source="summary" data-field="min_full" data-row="0">—</b> min full image, <b class="km-good" data-draw="sum" data-source="summary" data-field="saving_pct" data-row="0">—</b>% less, same AUC</p>
+    </div>
+  </section>
+
+  <section class="km-pair">
+    <div class="km-card" id="gap-ci" data-embeddable>
+      <h2 class="km-h2">The gap and its 95% confidence interval</h2>
+      <p class="km-note">Internal minus external macro AUC, 1,000 bootstrap resamples. The vertical line is zero: no difference between seen and unseen sites.</p>
+      <div class="km-chart dash-skeleton" data-draw="gapci" data-source="configs" role="img" aria-label="Site gap with 95% confidence interval for six configurations"></div>
+    </div>
+    <div class="km-card" id="auc-pairs" data-embeddable>
+      <h2 class="km-h2">Seen vs unseen sites, per configuration</h2>
+      <div class="km-legend"><span><i data-draw="swatch" data-k="0"></i>internal test</span><span><i data-draw="swatch" data-k="1"></i>external test (tr + bg)</span></div>
+      <div class="km-chart dash-skeleton" data-draw="pairs" data-source="configs" role="img" aria-label="Internal and external macro AUC for six configurations"></div>
+    </div>
+  </section>
+
+  <div class="km-tools">
+    <label for="km-input">Show labels and sites for</label>
+    <select class="dash-select" id="km-input">
+      <option value="full">Full image (std)</option>
+      <option value="crop">Joint crop (std)</option>
+    </select>
+  </div>
+
+  <section class="km-pair">
+    <div class="km-card" id="by-label" data-embeddable>
+      <h2 class="km-h2">Ligaments and contusion carry the gap</h2>
+      <p class="km-note">AUC per label, sorted by gap. κ is the agreement of the report-derived labels with 58 expert-labelled studies; green = reliable (κ ≥ 0.57).</p>
+      <div class="km-legend"><span><i data-draw="swatch" data-k="0"></i>internal</span><span><i data-draw="swatch" data-k="1"></i>external</span></div>
+      <div class="km-chart dash-skeleton" data-draw="labels" data-source="labels labelgap" role="img" aria-label="Internal and external AUC per abnormality label"></div>
+    </div>
+    <div class="km-card" id="by-site" data-embeddable>
+      <h2 class="km-h2">Three seen languages score below every unseen site</h2>
+      <p class="km-note">Macro AUC per pseudo-site (report language | vendor). German, Greek and Croatian also had the noisiest report labels.</p>
+      <div class="km-legend"><span><i data-draw="swatch" data-k="0"></i>seen language</span><span><i data-draw="swatch" data-k="1"></i>held-out language</span></div>
+      <div class="km-chart dash-skeleton" data-draw="sites" data-source="sites" role="img" aria-label="Macro AUC per pseudo-site"></div>
+    </div>
+  </section>
+
+  <section class="km-card" id="results-table" data-embeddable>
+    <h2 class="km-h2">All results</h2>
+    <p class="km-note">Expert AUC is measured against the 49 internal expert-labelled studies. Training minutes per variant on 2 × T4 GPUs.</p>
+    <div class="km-scroll">
+      <table class="km-table" data-source="configs" data-row-key="config">
+        <thead><tr>
+          <th data-field="input">Input</th><th data-field="variant">Variant</th><th data-field="auc_internal">AUC internal</th>
+          <th data-field="auc_external">AUC external</th><th data-field="gap">Gap</th><th data-field="gap_ci_low">CI low</th>
+          <th data-field="gap_ci_high">CI high</th><th data-field="auc_expert_internal">AUC expert</th><th data-field="train_minutes">Minutes</th>
+        </tr></thead>
+        <tbody data-draw="cfgtable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="km-details" id="definitions">
+    <summary>How these numbers were made</summary>
+    <p>Data: RSNA Knee Abnormality Detection, 4,407 studies. Pseudo-sites are report languages; Turkish and Bulgarian are held out entirely as unseen sites. Labels come from radiology reports, extracted by a local Qwen2.5-7B model (macro κ 0.54 against experts).</p>
+    <p>Model: ResNet-18, 2.5D input over sagittal, coronal and axial planes, 10 epochs. Variants: std (standardised), n4std (plus N4 bias-field correction), n4std + CLAHE. Full image = 192 mm field; joint crop = 128 mm window centred on the joint found by Otsu bone segmentation.</p>
+    <p>Gap = internal minus external macro AUC over 12 labels. Intervals are computed separately for each configuration; no paired test between configurations was run.</p>
+  </details>
+</div>
+
+<script>
+{
+  dash.calc('summary', {
+    inputs: ['configs'],
+    title: 'Ranges across the six configurations',
+    description: 'Lowest and highest internal AUC, external AUC and gap; lowest CI bound; mean training minutes per input type.',
+    fn: (configs) => {
+      const v = (k) => configs.map((r) => +r[k]);
+      const meanMin = (inp) => d3.mean(configs.filter((r) => r.input === inp), (r) => +r.train_minutes);
+      const full = meanMin('full image'), crop = meanMin('joint crop');
+      return [{
+        int_min: d3.min(v('auc_internal')), int_max: d3.max(v('auc_internal')),
+        ext_min: d3.min(v('auc_external')), ext_max: d3.max(v('auc_external')),
+        gap_min: d3.min(v('gap')), gap_max: d3.max(v('gap')), ci_low_min: d3.min(v('gap_ci_low')),
+        min_full: Math.round(full * 10) / 10, min_crop: Math.round(crop * 10) / 10,
+        saving_pct: Math.round((1 - crop / full) * 100),
+      }];
+    },
+  });
+  dash.calc('labelgap', {
+    inputs: ['labels'],
+    title: 'AUC gap per label',
+    description: 'Internal minus external AUC per label, for the full image and the joint crop (std variant).',
+    fn: (labels) => labels.map((r) => ({
+      label: r.label,
+      gap_full: Math.round((r.auc_int_full - r.auc_ext_full) * 1000) / 1000,
+      gap_crop: Math.round((r.auc_int_crop - r.auc_ext_crop) * 1000) / 1000,
+    })),
+  });
+
+  window.kmInput = 'full';
+  document.querySelectorAll('#km-input').forEach((s) => s.addEventListener('change', () => {
+    window.kmInput = s.value; dash.draw('labels'); dash.draw('sites');
+  }));
+
+  const f3 = d3.format('.3f');
+  const col = (k) => dash.colors[k % dash.colors.length];
+  const nameOf = (r) => `${r.input} · ${r.variant}`;
+  const pct = (x, lo, hi) => `${Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100))}%`;
+  const ready = (el, g) => {
+    if (g.status === 'loading') return false;
+    el.classList.remove('dash-skeleton');
+    if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'These results could not be loaded.' : '—'; return false; }
+    return true;
+  };
+  const mark = (node, src, field, where) => { node.dataset.source = src; node.dataset.field = field; node.dataset.where = where; return node; };
+  const tipFor = (el) => {
+    const t = document.createElement('div'); t.className = 'km-tip'; t.hidden = true; el.appendChild(t);
+    return (row, html) => {
+      row.addEventListener('pointerenter', () => { t.replaceChildren(); html().forEach((line, i) => { const d = document.createElement('div'); d.textContent = line; if (i === 0) d.style.fontWeight = '600'; t.appendChild(d); }); t.hidden = false; });
+      row.addEventListener('pointermove', (e) => { const b = el.getBoundingClientRect(); const x = Math.min(e.clientX - b.left + 12, el.clientWidth - 200); t.style.left = `${Math.max(0, x)}px`; t.style.top = `${e.clientY - b.top + 14}px`; });
+      row.addEventListener('pointerleave', () => { t.hidden = true; });
+    };
+  };
+
+  dash.draw('swatch', (el) => { el.style.background = col(+el.dataset.k); });
+
+  dash.draw('sum', (el) => {
+    const g = dash.data('summary');
+    if (g.status !== 'loading') el.classList.remove('dash-skeleton');
+    if (g.status !== 'ok' || !g.data.length) { el.textContent = '—'; return; }
+    const v = g.data[0][el.dataset.field];
+    el.textContent = /min_|saving/.test(el.dataset.field) ? String(v) : f3(v);
+  });
+
+  dash.draw('split', (el) => {
+    const g = dash.data('splits');
+    if (g.status !== 'ok') { el.textContent = '—'; return; }
+    const name = decodeURIComponent(el.dataset.where.split('=')[1]);
+    const r = g.data.find((x) => x.split === name);
+    el.textContent = r ? d3.format(',')(+r.studies) : '—';
+  });
+
+  dash.draw('gapci', (el) => {
+    const g = dash.data('configs');
+    if (!ready(el, g)) return;
+    el.replaceChildren();
+    const lo = 0, hi = 0.12, wrap = document.createElement('div'); wrap.className = 'km-rows'; el.appendChild(wrap);
+    const tip = tipFor(el);
+    g.data.forEach((r) => {
+      const row = document.createElement('div'); row.className = 'km-row';
+      const lab = document.createElement('div'); lab.className = 'km-rl'; lab.textContent = r.variant;
+      const sm = document.createElement('small'); sm.textContent = r.input; lab.appendChild(sm);
+      const tr = document.createElement('div'); tr.className = 'km-track';
+      const z = document.createElement('span'); z.className = 'km-zero'; z.style.left = pct(0, lo, hi);
+      const ci = document.createElement('span'); ci.className = 'km-ci'; ci.style.background = col(1);
+      ci.style.left = pct(+r.gap_ci_low, lo, hi); ci.style.width = `calc(${pct(+r.gap_ci_high, lo, hi)} - ${pct(+r.gap_ci_low, lo, hi)})`;
+      const dot = document.createElement('span'); dot.className = 'km-dot'; dot.style.background = col(1); dot.style.left = pct(+r.gap, lo, hi);
+      tr.append(z, ci, dot);
+      const v = mark(document.createElement('div'), 'configs', 'gap', `config=${r.config}`); v.className = 'km-v'; v.textContent = f3(+r.gap);
+      row.append(lab, tr, v); wrap.appendChild(row);
+      tip(row, () => [nameOf(r), `gap ${f3(+r.gap)}`, `95% CI ${f3(+r.gap_ci_low)} to ${f3(+r.gap_ci_high)}`]);
+    });
+    const ax = document.createElement('div'); ax.className = 'km-axis';
+    ['0', '0.03', '0.06', '0.09', '0.12'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; ax.appendChild(s); });
+    el.appendChild(ax);
+  });
+
+  dash.draw('pairs', (el) => {
+    const g = dash.data('configs');
+    if (!ready(el, g)) return;
+    el.replaceChildren();
+    const lo = 0.7, hi = 0.86, wrap = document.createElement('div'); wrap.className = 'km-rows'; el.appendChild(wrap);
+    const tip = tipFor(el);
+    g.data.forEach((r) => {
+      const row = document.createElement('div'); row.className = 'km-row';
+      const lab = document.createElement('div'); lab.className = 'km-rl'; lab.textContent = r.variant;
+      const sm = document.createElement('small'); sm.textContent = r.input; lab.appendChild(sm);
+      const tr = document.createElement('div'); tr.className = 'km-track';
+      const a = +r.auc_external, b = +r.auc_internal;
+      const ln = document.createElement('span'); ln.className = 'km-link'; ln.style.left = pct(a, lo, hi); ln.style.width = `calc(${pct(b, lo, hi)} - ${pct(a, lo, hi)})`;
+      const d1 = document.createElement('span'); d1.className = 'km-dot'; d1.style.background = col(1); d1.style.left = pct(a, lo, hi);
+      const d0 = document.createElement('span'); d0.className = 'km-dot'; d0.style.background = col(0); d0.style.left = pct(b, lo, hi);
+      tr.append(ln, d1, d0);
+      const v = document.createElement('div'); v.className = 'km-v';
+      const vi = mark(document.createElement('span'), 'configs', 'auc_internal', `config=${r.config}`); vi.textContent = f3(b);
+      const ve = mark(document.createElement('span'), 'configs', 'auc_external', `config=${r.config}`); ve.textContent = f3(a);
+      v.append(vi, document.createTextNode(' / '), ve);
+      row.append(lab, tr, v); wrap.appendChild(row);
+      tip(row, () => [nameOf(r), `internal ${f3(b)}`, `external ${f3(a)}`, `expert-label AUC ${f3(+r.auc_expert_internal)}`]);
+    });
+    const ax = document.createElement('div'); ax.className = 'km-axis';
+    ['0.70', '0.74', '0.78', '0.82', '0.86'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; ax.appendChild(s); });
+    el.appendChild(ax);
+  });
+
+  dash.draw('labels', (el) => {
+    const g = dash.data('labels'), gg = dash.data('labelgap');
+    if (!ready(el, g) || gg.status !== 'ok') return;
+    el.replaceChildren();
+    const k = window.kmInput === 'crop' ? 'crop' : 'full';
+    const gaps = new Map(gg.data.map((r) => [r.label, r[`gap_${k}`]]));
+    const rows = [...g.data].sort((x, y) => gaps.get(y.label) - gaps.get(x.label));
+    const lo = 0.55, hi = 0.92, wrap = document.createElement('div'); wrap.className = 'km-rows'; el.appendChild(wrap);
+    const tip = tipFor(el);
+    rows.forEach((r) => {
+      const where = `label=${encodeURIComponent(r.label).replace(/%20/g, ' ').replace(/%27/g, "'")}`;
+      const row = document.createElement('div'); row.className = 'km-row km-wide';
+      const lab = document.createElement('div'); lab.className = 'km-rl'; lab.textContent = r.label;
+      const kp = mark(document.createElement('div'), 'labels', 'kappa', where);
+      kp.className = `km-kappa ${+r.kappa >= 0.57 ? 'km-rel' : 'km-weak'}`; kp.textContent = d3.format('.2f')(+r.kappa);
+      const a = +r[`auc_ext_${k}`], b = +r[`auc_int_${k}`];
+      const tr = document.createElement('div'); tr.className = 'km-track';
+      const ln = document.createElement('span'); ln.className = 'km-link';
+      ln.style.left = pct(Math.min(a, b), lo, hi); ln.style.width = `calc(${pct(Math.max(a, b), lo, hi)} - ${pct(Math.min(a, b), lo, hi)})`;
+      const d1 = document.createElement('span'); d1.className = 'km-dot'; d1.style.background = col(1); d1.style.left = pct(a, lo, hi);
+      const d0 = document.createElement('span'); d0.className = 'km-dot'; d0.style.background = col(0); d0.style.left = pct(b, lo, hi);
+      tr.append(ln, d1, d0);
+      const v = mark(document.createElement('div'), 'labelgap', `gap_${k}`, where); v.className = 'km-v'; v.textContent = f3(gaps.get(r.label));
+      row.append(lab, kp, tr, v); wrap.appendChild(row);
+      tip(row, () => [r.label, `internal ${f3(b)}`, `external ${f3(a)}`, `gap ${f3(gaps.get(r.label))}`, `label agreement κ ${d3.format('.2f')(+r.kappa)}`]);
+    });
+    const ax = document.createElement('div'); ax.className = 'km-axis'; ax.style.marginRight = '3.6em';
+    ['0.55', '0.65', '0.75', '0.85'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; ax.appendChild(s); });
+    el.appendChild(ax);
+  });
+
+  dash.draw('sites', (el) => {
+    const g = dash.data('sites');
+    if (!ready(el, g)) return;
+    el.replaceChildren();
+    const k = window.kmInput === 'crop' ? 'auc_crop' : 'auc_full';
+    const rows = [...g.data].sort((x, y) => +y[k] - +x[k]);
+    const lo = 0.6, hi = 0.9, wrap = document.createElement('div'); wrap.className = 'km-rows'; el.appendChild(wrap);
+    const tip = tipFor(el);
+    rows.forEach((r) => {
+      const where = `site=${r.site}`;
+      const row = document.createElement('div'); row.className = 'km-bar-row';
+      const lab = document.createElement('div'); lab.className = 'km-rl'; lab.textContent = r.site;
+      const tr = document.createElement('div'); tr.className = 'km-track';
+      const bar = document.createElement('span'); bar.className = 'km-bar';
+      bar.style.width = pct(+r[k], lo, hi); bar.style.background = col(r.split === 'external test' ? 1 : 0);
+      tr.appendChild(bar);
+      const v = mark(document.createElement('div'), 'sites', k, where); v.className = 'km-v'; v.textContent = d3.format('.2f')(+r[k]);
+      const n = mark(document.createElement('div'), 'sites', 'n', where); n.className = 'km-v km-n'; n.style.color = 'var(--color-fg-muted)'; n.textContent = `n ${r.n}`;
+      row.append(lab, tr, v, n); wrap.appendChild(row);
+      tip(row, () => [r.site, r.split, `macro AUC ${f3(+r[k])}`, `${r.n} studies`]);
+    });
+    const ax = document.createElement('div'); ax.className = 'km-axis'; ax.style.marginRight = 'calc(6.2em + 20px)';
+    ['0.60', '0.70', '0.80', '0.90'].forEach((t) => { const s = document.createElement('span'); s.textContent = t; ax.appendChild(s); });
+    el.appendChild(ax);
+  });
+
+  dash.draw('cfgtable', (el) => {
+    const g = dash.data('configs');
+    el.replaceChildren();
+    if (g.status !== 'ok') return;
+    g.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.config;
+      [r.input, r.variant, f3(+r.auc_internal), f3(+r.auc_external), f3(+r.gap), f3(+r.gap_ci_low), f3(+r.gap_ci_high), f3(+r.auc_expert_internal), String(r.train_minutes)]
+        .forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+      el.appendChild(tr);
+    });
+  });
+}
+</script>

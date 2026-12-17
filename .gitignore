@@ -1,0 +1,16 @@
+# tool folders
+.github/modernize/
+.qodo/
+# Office lock files
+~$*
+# data and model outputs (never commit RSNA data)
+*.dcm
+*.npz
+*.pt
+data/
+node_modules/
+__pycache__/
+.ipynb_checkpoints/
+
+# presentation (kept local only)
+presentation/

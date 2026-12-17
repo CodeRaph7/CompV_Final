@@ -1,0 +1,14 @@
+site,split,n,auc_full,auc_crop
+de|Siemens,internal test,39,0.670,0.699
+el|Siemens,internal test,47,0.711,0.755
+en|Canon/Toshiba,internal test,33,0.844,0.872
+en|GE,internal test,70,0.847,0.851
+en|Philips,internal test,87,0.815,0.807
+en|Siemens,internal test,62,0.861,0.862
+es|Philips,internal test,49,0.851,0.863
+es|Siemens,internal test,30,0.830,0.834
+hr|Siemens,internal test,43,0.720,0.699
+bg|Philips,external test,220,0.761,0.766
+tr|GE,external test,289,0.758,0.749
+tr|Philips,external test,36,0.788,0.765
+tr|Siemens,external test,221,0.764,0.761

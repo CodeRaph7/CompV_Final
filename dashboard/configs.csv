@@ -1,0 +1,7 @@
+config,input,variant,auc_internal,auc_external,gap,gap_ci_low,gap_ci_high,auc_expert_internal,train_minutes
+full_std,full image,std,0.828,0.748,0.080,0.058,0.104,0.827,48.4
+full_n4std,full image,n4std,0.828,0.752,0.075,0.053,0.100,0.845,48.2
+full_clahe,full image,n4std + CLAHE,0.826,0.743,0.083,0.060,0.107,0.839,50.5
+crop_std,joint crop,std,0.830,0.746,0.083,0.060,0.105,0.839,22.9
+crop_n4std,joint crop,n4std,0.835,0.751,0.084,0.062,0.105,0.833,24.0
+crop_clahe,joint crop,n4std + CLAHE,0.831,0.751,0.080,0.058,0.101,0.832,26.3
